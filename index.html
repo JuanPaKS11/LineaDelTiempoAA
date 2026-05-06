@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea del Tiempo: Hitos de la IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --primary-color: #6366f1;
+            --secondary-color: #ec4899;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 6rem 2rem 3rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        .timeline-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* The vertical line */
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background: linear-gradient(to bottom, transparent, var(--primary-color), var(--secondary-color), transparent);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+            border-radius: 4px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+
+        /* The dots on the timeline */
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            background-color: var(--bg-color);
+            border: 4px solid var(--primary-color);
+            top: 28px;
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 0 15px var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 15px var(--secondary-color);
+        }
+
+        .timeline-item:hover::after {
+            transform: scale(1.3);
+            background-color: var(--primary-color);
+        }
+
+        .timeline-item:nth-child(even):hover::after {
+            background-color: var(--secondary-color);
+        }
+
+        .timeline-content {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            padding: 30px;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .year-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .timeline-content h3 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .timeline-content p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            .timeline-container::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0%;
+            }
+            
+            .timeline-item::after, .timeline-item:nth-child(even)::after {
+                left: 21px;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Evolución de la IA</h1>
+        <p class="subtitle">Hitos Principales y su Relevancia en el Desarrollo del Aprendizaje Automático a lo largo de la historia.</p>
+    </header>
+
+    <div class="timeline-container">
+        
+        <!-- Item 1 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">1957</div>
+                <h3>El Perceptrón de Rosenblatt</h3>
+                <p>Frank Rosenblatt desarrolló la primera neurona artificial entrenable. Su relevancia radica en ser el ancestro directo de las redes neuronales modernas, demostrando que era posible que un modelo aprendiera reglas lineales de forma autónoma a partir de datos.</p>
+            </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">1959</div>
+                <h3>Arthur Samuel y el concepto de Machine Learning</h3>
+                <p>Samuel acuñó formalmente el término "Machine Learning" al crear un programa capaz de aprender a jugar damas por experiencia. Este hito cambió el paradigma de la computación: de máquinas que solo siguen instrucciones rígidas a máquinas que "aprenden" de la ejecución.</p>
+            </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">1969</div>
+                <h3>El Primer Invierno de la IA</h3>
+                <p>La publicación del libro <em>Perceptrons</em> por Minsky y Papert demostró las limitaciones de los modelos lineales para resolver problemas no lineales (como la función XOR). Esto provocó una pérdida de fe y financiamiento en la disciplina, marcando una etapa crítica de estancamiento.</p>
+            </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">1986</div>
+                <h3>El Renacimiento de la Retropropagación</h3>
+                <p>Rumelhart, Hinton y Williams reinventaron la retropropagación, permitiendo finalmente el entrenamiento de redes de múltiples capas. Este hito fue fundamental para superar las barreras del primer invierno y permitió el desarrollo de arquitecturas más profundas y complejas.</p>
+            </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">1989</div>
+                <h3>LeNet y las Redes Convolucionales</h3>
+                <p>Yann LeCun introdujo LeNet, la primera red neuronal convolucional funcional aplicada al reconocimiento de dígitos. Fue el punto de partida para la visión por computadora moderna, estableciendo las bases de cómo las máquinas interpretan patrones visuales.</p>
+            </div>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">1997</div>
+                <h3>LSTM (Long Short-Term Memory)</h3>
+                <p>Hochreiter y Schmidhuber introdujeron las redes LSTM para resolver el problema de la memoria a largo plazo en secuencias de datos. Su relevancia es masiva, pues permitió avances críticos en el procesamiento de lenguaje natural y series temporales antes de la era de los Transformers.</p>
+            </div>
+        </div>
+
+        <!-- Item 7 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">2012</div>
+                <h3>La Explosión del Deep Learning</h3>
+                <p>El uso masivo de GPUs y grandes volúmenes de datos (como ImageNet) permitió el entrenamiento de modelos extremadamente profundos. Este hito marcó el paso de la teoría a la aplicación industrial a gran escala, haciendo a la IA omnipresente (Era del Big Data).</p>
+            </div>
+        </div>
+
+        <!-- Item 8 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">2017</div>
+                <h3>El Mecanismo de Atención y Transformers</h3>
+                <p>La introducción de la arquitectura Transformer ("Attention is All You Need") revolucionó el procesamiento de secuencias. Su importancia reside en permitir la paralelización masiva del entrenamiento, lo que dio paso a los modelos de lenguaje gigantes que usamos hoy.</p>
+            </div>
+        </div>
+
+        <!-- Item 9 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">2020</div>
+                <h3>AlphaFold y la IA para la Ciencia</h3>
+                <p>DeepMind logró resolver el problema del plegamiento de proteínas con AlphaFold. Este hito es relevante porque demostró que el Aprendizaje Automático no solo sirve para tareas digitales, sino que tiene un impacto transformador en la biología, la medicina y el descubrimiento científico.</p>
+            </div>
+        </div>
+
+        <!-- Item 10 -->
+        <div class="timeline-item">
+            <div class="timeline-content">
+                <div class="year-badge">2022-2024</div>
+                <h3>La Era de la IA Generativa Multimodal</h3>
+                <p>La consolidación de modelos como GPT-4, Gemini y DALL-E permitió integrar texto, imagen y audio en un solo sistema. Este hito representa la democratización total de la IA, convirtiéndola en una herramienta de co-creación humana.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Intersection Observer for scroll animations
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Optional: stop observing once it's visible if you only want it to animate once
+                        // observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach(item => {
+                observer.observe(item);
+            });
+        });
+    </script>
+</body>
+</html>
